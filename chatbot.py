@@ -1,17 +1,35 @@
 import re
+from pathlib import Path
 import joblib
 import pandas as pd
 from flask import Blueprint, render_template, request
 
 chat_bp = Blueprint("chat", __name__)
 
+# Resolve project assets relative to this file, not the process working directory.
+# Streamlit Cloud may start the app from a different working directory.
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "model.pkl"
+DESCRIPTION_PATHS = [
+    BASE_DIR / "dataset" / "symptom_Description.csv",
+    BASE_DIR / "symptom_Description.csv",
+]
+
 # Reuse the trained model used by the symptom checker.
-_model_data = joblib.load("model.pkl")
+if not MODEL_PATH.is_file():
+    raise FileNotFoundError(f"Required model file not found: {MODEL_PATH}")
+_model_data = joblib.load(MODEL_PATH)
 MODEL = _model_data["model"]
 ENCODER = _model_data["encoder"]
 SYMPTOMS = _model_data["symptoms"]
 
-_desc_df = pd.read_csv("dataset/symptom_Description.csv")
+_description_path = next((p for p in DESCRIPTION_PATHS if p.is_file()), None)
+if _description_path is None:
+    raise FileNotFoundError(
+        "Could not find symptom_Description.csv. Expected it in "
+        f"'{BASE_DIR / 'dataset'}' or '{BASE_DIR}'."
+    )
+_desc_df = pd.read_csv(_description_path)
 INFO = {str(d).strip(): str(t) for d, t in zip(_desc_df["Disease"], _desc_df["Description"])}
 
 ALIASES = {

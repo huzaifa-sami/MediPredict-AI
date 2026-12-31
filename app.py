@@ -1,9 +1,11 @@
+from pathlib import Path
 import joblib
 from flask import Flask, render_template, request
 from chatbot import analyze_selected_symptoms, reply
 
+BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
-_model_data = joblib.load("model.pkl")
+_model_data = joblib.load(BASE_DIR / "model.pkl")
 SYMPTOMS = list(_model_data["symptoms"])
 
 EMERGENCY = {
