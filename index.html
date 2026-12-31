@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediPredict AI</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.report-wrap{margin:26px 0 20px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 22px rgba(7,94,89,.12)}
+.report-wrap>h2{margin-top:0;color:#075e59}.report-card{border:1px solid #d9ebe8;border-left:5px solid #12968b;background:#fbfefe;padding:15px;margin:14px 0;border-radius:10px}
+.report-card h3{font-size:1.12rem;margin:0 0 10px;color:#096b63}.report-card ul{padding-left:22px;margin:8px 0}.report-card li{margin:7px 0;line-height:1.5}
+.condition{background:#f3f9f8;border:1px solid #d9ebe8;padding:12px;border-radius:9px;margin:10px 0}.score{font-size:.88rem;color:#52716e}
+.notice{background:#fff4df;border:1px solid #edc879;border-radius:10px;padding:12px;line-height:1.5}.emergency-report{background:#fff0ef;border:2px solid #bd2922;border-left:7px solid #bd2922;border-radius:10px;padding:17px;margin:18px 0;color:#79231e;font-weight:600}
+.form-message{background:#fff4df;border:1px solid #edc879;padding:12px;border-radius:9px;margin:16px 0}
+</style></head><body>
+<h1>MediPredict AI</h1><p>AI-powered educational symptom checker</p><p>Educational project. This is not a medical diagnosis.</p>
+<form method="post" action="{{ url_for('home') }}">
+<fieldset><legend>Do you have any of these right now?</legend>
+{% for key,label in warnings.items() %}<label><input type="checkbox" name="emergency" value="{{ key }}"> {{ label }}</label><br>{% endfor %}
+</fieldset>
+<fieldset><legend>Select your symptoms</legend><div class="list">
+{% for s in symptoms %}<label><input type="checkbox" name="symptoms" value="{{ s }}" {% if s in selected %}checked{% endif %}> {{ s.replace('_',' ') }}</label>{% endfor %}
+</div></fieldset><button type="submit">Check symptoms</button></form>
+{% if message %}<div class="form-message" role="status">{{ message }}</div>{% endif %}
+{% if response %}<section class="report-wrap" id="analysis-result" aria-live="polite"><h2>Your MediPredict AI Analysis</h2>
+{% if response.emergency %}<div class="emergency-report"><strong>Emergency warning</strong><br>These symptoms may require urgent medical attention. Go to the nearest emergency department or contact local emergency services now. Do not wait for an online assessment.</div>
+{% else %}<p>{{ response.answer }}</p>
+{% if response.guidance %}<div class="report-card"><h3>1. Your selected symptoms</h3><ul>{% for symptom in response.guidance.symptom_summary %}<li>{{ symptom }}</li>{% endfor %}</ul></div>{% endif %}
+{% if response.results %}<div class="report-card"><h3>2. Possible conditions (not a diagnosis)</h3>{% for item in response.results %}<div class="condition"><strong>{{ item.name.replace('_',' ') }}</strong><div class="score">Model score: {{ item.score }}% — not a clinical probability.</div><p>{{ item.description }}</p></div>{% endfor %}</div>{% endif %}
+{% if response.guidance %}<div class="report-card"><h3>3. Medicine information and safety</h3><ul>{% for item in response.guidance.medicine_guidance %}<li>{{ item }}</li>{% endfor %}</ul></div><div class="report-card"><h3>4. Doctor's recommendations</h3><ul>{% for item in response.guidance.doctor_recommendations %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+<p class="notice"><strong>Important:</strong> This educational model can be wrong or incomplete. It cannot prescribe a medicine, dose or timing. Ask a qualified doctor or pharmacist before taking medicine, and do not delay medical care.</p>{% endif %}</section>{% endif %}
+</body></html>

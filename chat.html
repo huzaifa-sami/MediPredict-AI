@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediPredict AI Assistant</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+.chat-wrap{max-width:820px;margin:22px auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 5px 22px rgba(7,94,89,.12)}
+.chat-intro{color:#52716e;text-align:center}
+.chat-bubble{padding:16px 18px;border-radius:14px;margin:14px 0;line-height:1.6;overflow-wrap:anywhere}
+.user{background:#e2f2ef;margin-left:12%}.bot{background:#f1f7f6;margin-right:5%}
+.result,.report-card{border:1px solid #d9ebe8;border-left:4px solid #12968b;background:#fbfefe;padding:15px;margin:12px 0;border-radius:10px}
+.score{font-size:.9rem;color:#52716e}.report-card h2{font-size:1.12rem;margin:0 0 10px;color:#096b63}
+.report-card ul{padding-left:22px;margin:8px 0}.report-card li{margin:7px 0;line-height:1.5}
+.notice{background:#fff4df;border:1px solid #edc879;border-radius:10px;padding:12px;font-size:.92rem;line-height:1.5}
+.emergency{background:#fff0ef;border:1px solid #d94b42;border-left:5px solid #bd2922;border-radius:10px;padding:15px;margin:14px 0;color:#79231e}
+.back{display:inline-block;margin:4px 0 12px}
+form{display:flex;gap:10px;margin-top:20px}form input{flex:1;min-width:0;padding:14px;border:1px solid #b7d9d6;border-radius:10px;font-size:1rem}form button{width:auto;min-width:110px;margin:0}
+@media(max-width:600px){.chat-wrap{padding:14px;margin:10px}.user{margin-left:3%}form{flex-direction:column}form button{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<div class="chat-wrap">
+<a class="back" href="/">← Back to symptom checker</a>
+<h1>MediPredict AI Assistant</h1>
+<p class="chat-intro">Describe your symptoms to receive an educational symptom summary and possible conditions.</p>
+<p class="notice"><strong>Medical safety:</strong> This is an educational project, not a medical professional. It cannot confirm a disease or prescribe a medicine, dose or timing. For urgent symptoms such as chest pain, severe breathing difficulty, fainting or stroke-like signs, seek emergency medical care immediately.</p>
+{% if response %}
+<div class="chat-bubble user"><strong>You</strong><br>{{ question }}</div>
+<div class="chat-bubble bot"><strong>MediPredict AI</strong><br>{{ response.answer }}</div>
+{% if response.emergency %}
+<div class="emergency"><strong>Emergency recommendation</strong><br>Stop using the chatbot and contact local emergency services or go to the nearest emergency department now.</div>
+{% endif %}
+{% if response.guidance %}
+<div class="report-card">
+<h2>1. Your symptoms</h2>
+<ul>{% for symptom in response.guidance.symptom_summary %}<li>{{ symptom }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if response.results %}
+<div class="report-card">
+<h2>2. Possible conditions (not a diagnosis)</h2>
+{% for item in response.results %}
+<div class="result"><strong>{{ item.name }}</strong><div class="score">Model score: {{ item.score }}% — not a clinical probability</div><p>{{ item.description }}</p></div>
+{% endfor %}
+</div>
+{% endif %}
+{% if response.guidance %}
+<div class="report-card">
+<h2>3. Medicine information and safety</h2>
+<ul>{% for item in response.guidance.medicine_guidance %}<li>{{ item }}</li>{% endfor %}</ul>
+</div>
+<div class="report-card">
+<h2>4. Doctor's recommendation</h2>
+<ul>{% for item in response.guidance.doctor_recommendations %}<li>{{ item }}</li>{% endfor %}</ul>
+</div>
+<p class="notice"><strong>Important:</strong> The model may be wrong or incomplete. Do not delay medical care or change prescribed treatment based on this result.</p>
+{% endif %}
+{% endif %}
+<form method="post">
+<input name="question" placeholder="e.g. I have headache, cough and fever" value="{{ question }}" required autocomplete="off">
+<button type="submit">Analyse symptoms</button>
+</form>
+<p class="chat-intro">Tip: Include how long symptoms have lasted, your age, and whether they are getting worse. Avoid sharing your full name or other identifying details.</p>
+</div>
+</body>
+</html>
